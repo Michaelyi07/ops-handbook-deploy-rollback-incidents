@@ -8,6 +8,9 @@ Options:
   --alerts-dir DIR   use an alternative alert rules directory (used by the
                      broken-fixture demonstration; default: <repo>/alerts)
   --no-write         do not regenerate the cross-reference table
+  --skip-count       skip the 8-rule count gate (demo mode: the broken
+                     fixture carries extra rules so the ANCHOR check — not
+                     the count gate — is what fails)
 
 Exit 1 on any missing anchor (fail-closed).
 """
@@ -78,10 +81,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--alerts-dir", default=str(ROOT / "alerts"))
     ap.add_argument("--no-write", action="store_true")
+    ap.add_argument("--skip-count", action="store_true",
+                    help="skip the 8-rule count gate (demo mode)")
     args = ap.parse_args()
 
     rules = load_rules(Path(args.alerts_dir))
-    if len(rules) != 8:
+    if not args.skip_count and len(rules) != 8:
         print(f"G2 crossref: expected 8 rules, got {len(rules)}")
         sys.exit(1)
     errors = check(rules)

@@ -2,7 +2,7 @@
 
 > 适用对象：运维团队与核心团队 on-call 人员。全部资源名均为占位符，命令把 `{...}` 替换为真实值后可直接复制执行。本文档所有内容为虚构示意，不含真实 IP、密码、人名、电话。
 >
-> 占位符约定：`{env}`（dev/staging/prod）、`{bastion_host}`（堡垒机）、`{node_ip}`（应用节点）、`{db_host}`（数据库主库）、`{db_replica_host}`（副本）、`{redis_host}`、`{bucket}`（对象存储桶）、`{app_name}`（应用服务名）、`{domain}`（对外域名）、`{alert_channel}`（告警群）。示例域名统一用 `*.example.internal` / `*.example.com`。
+> 占位符约定：`{env}`（dev/staging/prod）、`{bastion_host}`（堡垒机）、`{node_ip}`（应用节点）、`{db_host}`（数据库主库）、`{db_replica_host}`（副本）、`{redis_host}`、`{bucket}`（对象存储桶）、`{app_name}`（应用服务名）、`{db_user}`（数据库角色）、`{app_db}`（业务库名）、`{build_id}`（构建号）、`{previous_build_id}`（回滚目标构建号）、`{domain}`（对外域名）、`{alert_channel}`（告警群）。示例域名统一用 `*.example.internal` / `*.example.com`。
 
 <a id="env-overview"></a>
 
@@ -30,6 +30,7 @@
 | 回滚脚本 | `/opt/ops/rollback.sh` | §2.2 应用回滚 |
 | 对象存储逻辑恢复 | `/opt/ops/oss_restore.py` | §4 逻辑备份恢复 |
 | PITR 恢复 | `/opt/ops/pitr_restore.sh` | §4 时间点恢复 |
+| 恢复演练手册 | `/opt/ops/docs/recovery-drill-manual.md`（兄弟工单产物） | §4 恢复操作前置必读 |
 | 告警规则 | 仓库 `alerts/*.yml`（本包内为桩样例） | §3 锚点互检来源 |
 
 > 以上兄弟产物在本包内仅作接口桩引用；以其正式版本为准。
@@ -387,7 +388,7 @@ ssh ops@{bastion_host} "sudo /opt/ops/backup_run.sh {app_db} {bucket}"
 - **时间点恢复（PITR，`/opt/ops/pitr_restore.sh`）**：适用于逻辑损坏（误删表/误更新）、需要恢复到损坏前一刻的场景。恢复到新实例，验证后再切流。基档：WAL 归档保留 ≥7 天，全量基础备份每日一次。
 - **逻辑备份恢复（`/opt/ops/oss_restore.py`）**：适用于单表/单库粒度找回、跨环境抽样比对。从 `{bucket}` 拉取最近校验通过的全量 + 增量。
 - **选择口诀**：要"回到某一刻"用 PITR；要"捞一张表"用逻辑恢复；两者都先在隔离实例演练再动生产。
-- **RPO/RTO 口径**：RPO ≤15 分钟（PITR）、≤24 小时（仅逻辑备份）；恢复操作本身必须先读《恢复演练手册》（兄弟工单产物，接口桩引用）并在 staging 完成过同版本演练。
+- **RPO/RTO 口径**：RPO ≤15 分钟（PITR）、≤24 小时（仅逻辑备份）；恢复操作本身必须先读《恢复演练手册》（兄弟工单产物，节点路径 `/opt/ops/docs/recovery-drill-manual.md`，引用见 §1.3；本包内不含其正文）并在 staging 完成过同版本演练。
 - 恢复完成后按 §6 上报并补演练记录。
 
 <a id="go-live"></a>

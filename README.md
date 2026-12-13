@@ -12,7 +12,7 @@
 | `docs/runbook-cross-reference.md` | Runbook↔告警规则对照表（脚本自动生成） |
 | `alerts/alert-rules.example.yml` | 告警规则桩样例（`runbook_url` 字段来源；正式版本由兄弟工单维护） |
 | `scripts/` | `check_structure.py` / `check_crossref.py` / `check_checklist.py` / `check_text_scan.py` / `build_pdf.py` / `run_all.py` |
-| `evidence/verify_output.txt` | 逐闸 pass/fail 真实运行日志（含两个演示：坏锚点夹具必红、违例夹具必被抓） |
+| `evidence/verify_output.txt` | run_all 全程逐闸原始输出 + pass/fail 汇总（含两个演示：坏锚点夹具必红、违例夹具必被抓） |
 
 ## 验证（verification）
 

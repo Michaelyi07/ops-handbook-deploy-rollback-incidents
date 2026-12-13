@@ -39,7 +39,8 @@ BROKEN_RULE = """
 """
 
 
-def run(title: str, args: list[str], check_fail: bool = False) -> bool:
+def run(title: str, args: list[str], check_fail: bool = False,
+        transcript: list[str] | None = None) -> bool:
     print(f"\n===== {title} =====")
     proc = subprocess.run([PY, *args], capture_output=True, text=True,
                           timeout=300, cwd=str(ROOT))
@@ -50,46 +51,65 @@ def run(title: str, args: list[str], check_fail: bool = False) -> bool:
     else:
         ok = proc.returncode == 0
     print(f"--> {'OK' if ok else 'UNEXPECTED'} (exit={proc.returncode})")
+    if transcript is not None:
+        transcript.append(f"===== {title} =====\n{out.strip()}\n"
+                          f"--> {'OK' if ok else 'UNEXPECTED'} "
+                          f"(exit={proc.returncode})\n")
     return ok
 
 
 def main() -> None:
     results: list[tuple[str, bool]] = []
+    transcript: list[str] = [f"verify run at {__import__('datetime').datetime.now().isoformat(timespec='seconds')}"]
 
     results.append(("G1 structure",
                     run("G1 structure check",
-                        ["scripts/check_structure.py"])))
+                        ["scripts/check_structure.py"],
+                        transcript=transcript)))
     results.append(("G2 crossref",
                     run("G2 cross-reference",
-                        ["scripts/check_crossref.py"])))
+                        ["scripts/check_crossref.py"],
+                        transcript=transcript)))
     with tempfile.TemporaryDirectory(prefix="p3200-demo-") as tmp:
-        broken = Path(tmp) / "broken.yml"
-        broken.write_text(BROKEN_RULE, encoding="utf-8")
-        results.append(("G2 broken-fixture demo (must FAIL)",
+        # The fixture carries all 8 real rules PLUS one with a missing
+        # anchor, and runs with --skip-count so the ANCHOR check itself is
+        # what must fail (not the rule-count gate).
+        broken = Path(tmp) / "broken-demo.yml"
+        real = (ROOT / "alerts" / "alert-rules.example.yml").read_text(
+            encoding="utf-8")
+        broken.write_text(real + BROKEN_RULE, encoding="utf-8")
+        results.append(("G2 broken-fixture demo (must FAIL on anchor)",
                         run("G2 broken-fixture demo",
                             ["scripts/check_crossref.py",
-                             "--alerts-dir", tmp, "--no-write"],
-                            check_fail=True)))
+                             "--alerts-dir", tmp, "--no-write",
+                             "--skip-count"],
+                            check_fail=True,
+                            transcript=transcript)))
     results.append(("G3 checklist",
-                    run("G3 checklist", ["scripts/check_checklist.py"])))
+                    run("G3 checklist", ["scripts/check_checklist.py"],
+                        transcript=transcript)))
     results.append(("G4 text scan",
-                    run("G4 text scan", ["scripts/check_text_scan.py"])))
+                    run("G4 text scan", ["scripts/check_text_scan.py"],
+                        transcript=transcript)))
     with tempfile.TemporaryDirectory(prefix="p3200-demo-") as tmp:
         seeded = Path(tmp) / "seeded.txt"
         seeded.write_text(SEEDED_FIXTURE, encoding="utf-8")
         results.append(("G4 seeded-violation demo (must CATCH)",
                         run("G4 seeded-violation demo",
                             ["scripts/check_text_scan.py",
-                             "--seeded-demo", str(seeded)])))
+                             "--seeded-demo", str(seeded)],
+                            transcript=transcript)))
     results.append(("PDF export (checksum documented)",
-                    run("PDF export", ["scripts/build_pdf.py"])))
+                    run("PDF export", ["scripts/build_pdf.py"],
+                        transcript=transcript)))
 
     lines = [f"{'[PASS]' if ok else '[FAIL]'} {name}" for name, ok in results]
     all_ok = all(ok for _, ok in results)
     lines.append("RUN_ALL: " + ("PASS" if all_ok else "FAIL"))
     report = "\n".join(lines)
     print("\n" + report)
-    LOG.write_text(report + "\n", encoding="utf-8")
+    LOG.write_text("\n".join(transcript) + "\n" + report + "\n",
+                   encoding="utf-8")
     if not all_ok:
         sys.exit(1)
 

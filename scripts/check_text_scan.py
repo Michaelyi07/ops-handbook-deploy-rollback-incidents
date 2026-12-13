@@ -83,18 +83,17 @@ def main() -> None:
         if f.exists():
             corpus_parts.append(f.read_text(encoding="utf-8"))
     if PDF.exists():
-        try:
-            from pypdf import PdfReader
+        # fail-closed: the PDF's extracted text MUST be scanned; if pypdf
+        # is unavailable that is an error, never a silent skip
+        from pypdf import PdfReader
 
-            corpus_parts += [page.extract_text() or ""
-                             for page in PdfReader(str(PDF)).pages]
-        except Exception:
-            pass
+        corpus_parts += [page.extract_text() or ""
+                         for page in PdfReader(str(PDF)).pages]
     corpus = "\n".join(corpus_parts)
     hits = scan_corpus(corpus)
     files = len(corpus_parts)
-    print(f"G4 text scan: files_scanned={files} chars={len(corpus)} "
-          f"hits={len(hits)}")
+    print(f"G4 text scan: sources_scanned={files} chars={len(corpus)} "
+          f"(includes PDF extracted text: {PDF.exists()}) hits={len(hits)}")
     for h in hits:
         print(f"  HIT: {h}")
     if hits:

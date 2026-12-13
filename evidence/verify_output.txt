@@ -1,6 +1,47 @@
+verify run at 2026-12-14T06:48:56
+===== G1 structure check =====
+G1 structure: runbooks=8 ops_items=6 cmd_blocks=33 errors=0
+G1 STRUCTURE_PASS
+--> OK (exit=0)
+
+===== G2 cross-reference =====
+G2 crossref: rules=8 anchors_checked=8 missing=0
+cross-reference table written: docs\runbook-cross-reference.md
+G2 CROSSREF_PASS
+--> OK (exit=0)
+
+===== G2 broken-fixture demo =====
+G2 crossref: rules=9 anchors_checked=9 missing=1
+  ERROR: broken-anchor-demo: anchor missing in handbook: rb-does-not-exist
+--> OK (exit=1)
+
+===== G3 checklist =====
+G3 checklist: items=30 (>= 25) with_backlink=30 errors=0
+G3 CHECKLIST_PASS
+--> OK (exit=0)
+
+===== G4 text scan =====
+G4 text scan: sources_scanned=12 chars=29308 (includes PDF extracted text: True) hits=0
+G4 TEXT_SCAN_PASS (zero hits)
+--> OK (exit=0)
+
+===== G4 seeded-violation demo =====
+G4 scan (seeded fixture): hits=4
+  CAUGHT: ip_literal: ['203.0.113.5']
+  CAUGHT: phone_literal: ['13812345678']
+  CAUGHT: password_literal: ['Passw0rd-demo']
+  CAUGHT: secret_shape: ['sk-']
+G4 SEEDED_DEMO_PASS (scanner catches seeded violations)
+--> OK (exit=0)
+
+===== PDF export =====
+PDF exported: pages=7 sha256=ff43c4b1d5b04e16...
+PDF_EXPORT_PASS
+--> OK (exit=0)
+
 [PASS] G1 structure
 [PASS] G2 crossref
-[PASS] G2 broken-fixture demo (must FAIL)
+[PASS] G2 broken-fixture demo (must FAIL on anchor)
 [PASS] G3 checklist
 [PASS] G4 text scan
 [PASS] G4 seeded-violation demo (must CATCH)
