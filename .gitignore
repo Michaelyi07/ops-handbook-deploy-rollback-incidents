@@ -6,3 +6,5 @@ evidence/submit_3200.py
 solution_text.txt
 __pycache__/
 *.pyc
+evidence/submit_*.py
+*.precheck_bak_*.docx
