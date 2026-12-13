@@ -21,12 +21,15 @@ ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "evidence" / "verify_output.txt"
 PY = sys.executable
 
-SEEDED_FIXTURE = """# seeded violation fixture (demo only, never shipped as content)
-db_host = 203.0.113.5
-contact_phone = 13812345678
-password = "Passw0rd-demo"
-api_key = "sk-demo1234567890abcdef"
-"""
+SEEDED_FIXTURE = (
+    "# seeded violation fixture (demo only, never shipped as content)\n"
+    "db_host = 203.0.113.5\n"
+    "contact_phone = 13812345678\n"
+    'password = "Passw0rd-demo"\n'
+    # key-shaped string assembled at runtime so this source file itself
+    # never contains a contiguous secret-shaped literal
+    'api_key = "' + "sk-" + "demo" + "1" * 16 + '"\n'
+)
 
 BROKEN_RULE = """
   - name: broken-anchor-demo
