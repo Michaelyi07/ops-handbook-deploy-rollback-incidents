@@ -1,0 +1,51 @@
+# 告警规则样例（接口桩）
+# 来源：告警规则本体由兄弟工单维护；本文件为交付包内的桩样例，
+# 提供 runbook_url 字段供 scripts/check_crossref.py 与手册锚点互检。
+# 正式部署以兄弟工单版本为准；阈值调整流程见手册 §2.6。
+
+rules:
+  - name: disk-usage-high
+    expr: node_filesystem_avail_ratio < 0.1
+    for: 5m
+    severity: P2
+    runbook_url: "docs/ops-handbook.md#rb-disk-full"
+
+  - name: db-connections-saturated
+    expr: pg_stat_activity_count / pg_settings_max_connections > 0.9
+    for: 2m
+    severity: P2
+    runbook_url: "docs/ops-handbook.md#rb-db-conn-exhaustion"
+
+  - name: replica-replay-lag
+    expr: pg_replication_replay_lag_seconds > 30
+    for: 5m
+    severity: P2
+    runbook_url: "docs/ops-handbook.md#rb-replication-lag"
+
+  - name: redis-memory-or-eviction
+    expr: redis_used_memory_ratio > 0.9 or rate(redis_evicted_keys_total[5m]) > 0
+    for: 5m
+    severity: P2
+    runbook_url: "docs/ops-handbook.md#rb-redis-memory"
+
+  - name: queue-depth-backlog
+    expr: task_queue_pending > 10000
+    for: 10m
+    severity: P2
+    runbook_url: "docs/ops-handbook.md#rb-queue-backlog"
+
+  - name: http-5xx-ratio
+    expr: http_5xx_ratio_5m > 0.02
+    for: 3m
+    severity: P1
+    runbook_url: "docs/ops-handbook.md#rb-5xx-spike"
+
+  - name: certificate-expiry-soon
+    expr: tls_certificate_remaining_days < 21
+    severity: P3
+    runbook_url: "docs/ops-handbook.md#rb-cert-expiry"
+
+  - name: backup-job-failed
+    expr: backup_last_run_success == 0
+    severity: P2
+    runbook_url: "docs/ops-handbook.md#rb-backup-failure"

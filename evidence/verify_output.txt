@@ -1,0 +1,8 @@
+[PASS] G1 structure
+[PASS] G2 crossref
+[PASS] G2 broken-fixture demo (must FAIL)
+[PASS] G3 checklist
+[PASS] G4 text scan
+[PASS] G4 seeded-violation demo (must CATCH)
+[PASS] PDF export (checksum documented)
+RUN_ALL: PASS
